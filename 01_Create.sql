@@ -5,8 +5,8 @@ DROP DATABASE IF EXISTS Examination_Festival;
 GO
 
 --Creating database + tables
-	CREATE DATABASE Examination_Festival;
-	GO
+CREATE DATABASE Examination_Festival;
+GO
 
 USE Examination_Festival;
 GO
@@ -20,31 +20,30 @@ CREATE TABLE Genre
 CREATE TABLE Artist 
 (
 	ArtistId INT PRIMARY KEY IDENTITY(1,1),
-	ArtistName NVARCHAR(80) NOT NULL,
+	ArtistName NVARCHAR(100) NOT NULL,
 	ArtistCountry NVARCHAR(80)
 );
 
 --junction-table Artist + Genre.
 CREATE TABLE ArtistGenre 
 (
-	ArtistId INT,
-	GenreId INT,
-	PRIMARY KEY (ArtistId, GenreId), /* skapar CK (composite key)*/
-	FOREIGN KEY (ArtistId) REFERENCES Artist(ArtistId),
-    FOREIGN KEY (GenreId) REFERENCES Genre(GenreId)
+	ArtistId INT FOREIGN KEY REFERENCES Artist(ArtistId),
+	GenreId INT FOREIGN KEY REFERENCES Genre(GenreId),
+	PRIMARY KEY (ArtistId, GenreId), /* blir CK (composite key) */  
 );
 
 CREATE TABLE Guest 
 (
 	GuestId INT PRIMARY KEY IDENTITY(1,1),
-	GuestName NVARCHAR(80) NOT NULL,
-	GuestEmail NVARCHAR(80),
-	GuestPhone NVARCHAR(16)
+	GuestName NVARCHAR(100) NOT NULL,
+	GuestEmail NVARCHAR(300),
+	GuestPhone NVARCHAR(30)
 );
 
 CREATE TABLE Purchase 
 (
 	PurchaseId INT PRIMARY KEY IDENTITY(1,1),
+	GuestId INT FOREIGN KEY REFERENCES Guest(GuestId),
 	PurchaseDate DATETIME2 NOT NULL,
 	PurchaseTotalSum DECIMAL(10,2)
 );
@@ -52,7 +51,7 @@ CREATE TABLE Purchase
 CREATE TABLE TicketType
 (
 	TypeId INT PRIMARY KEY IDENTITY(1,1),
-	TypeName NVARCHAR (10),
+	TypeName NVARCHAR(50),
 	TypeOriginalPrice DECIMAL(10,2),
 	TypeInitialStock INT,
 	TypeValidFor DATE
@@ -61,9 +60,48 @@ CREATE TABLE TicketType
 CREATE TABLE Ticket
 (
 	TicketId INT PRIMARY KEY IDENTITY(1,1),
-	PurchaseId INT,
-	TypeId INT,
+	PurchaseId INT FOREIGN KEY REFERENCES Purchase(PurchaseId),
+	TypeId INT FOREIGN KEY REFERENCES TicketType(TypeId),
 	TicketPrice DECIMAL(10,2),
 	ScanCode UNIQUEIDENTIFIER DEFAULT NEWID(),
-	ScanTime TIMESTAMP NULL
+	ScanTime DATETIME2 NULL
+);
+
+CREATE TABLE Staff
+(
+	StaffId INT PRIMARY KEY IDENTITY(1,1),
+	StaffName NVARCHAR(100),
+	StaffPhone NVARCHAR(30)	
+);
+
+CREATE TABLE Stage
+(
+	StageId INT PRIMARY KEY IDENTITY(1,1),
+	StageName NVARCHAR(80),
+	MaxCapacity INT
+);
+
+CREATE TABLE Workshift
+(
+	WorkshiftId INT PRIMARY KEY IDENTITY(1,1),
+	StartTime DATETIME2,
+	EndTime DATETIME2,
+	StageId INT FOREIGN KEY REFERENCES Stage(StageId),
+);
+
+CREATE TABLE StaffWorkshift 
+(
+	StaffId INT FOREIGN KEY REFERENCES Staff(StaffId),
+	WorkshiftId INT FOREIGN KEY REFERENCES Workshift(WorkshiftId),
+	PRIMARY KEY (StaffId, WorkshiftId), /* blir CK */
+);
+
+CREATE TABLE Performance
+(
+	PerformanceId INT PRIMARY KEY IDENTITY(1,1),
+	PerformanceDate DATE,
+	PerformanceStartTime DATETIME2,
+	PerformanceEndTime DATETIME2,
+	ArtistId INT FOREIGN KEY REFERENCES Artist(ArtistId),
+	StageId INT FOREIGN KEY REFERENCES Stage(StageId)
 );
