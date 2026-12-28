@@ -1,21 +1,16 @@
 USE master;
 GO
 
-IF NOT EXISTS 
-(
-	SELECT name
-	FROM sys.databases
-	WHERE name = 'Examination_Festival'
-)
+DROP DATABASE IF EXISTS Examination_Festival;
+GO
 
-BEGIN
+--Creating database + tables
 	CREATE DATABASE Examination_Festival;
-END;
+	GO
 
 USE Examination_Festival;
 GO
 
--- Creating tables.
 CREATE TABLE Genre 
 (
 	GenreId INT PRIMARY KEY IDENTITY(1,1),
