@@ -1,10 +1,19 @@
+
 USE master;
 GO
+
+-- force-closing all (previous?) connections, which fixed problem with dropping old database + tables.
+IF EXISTS (SELECT name FROM sys.databases WHERE name = N'Examination_Festival')
+BEGIN
+    ALTER DATABASE Examination_Festival SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE Examination_Festival;
+END
 
 DROP DATABASE IF EXISTS Examination_Festival;
 GO
 
---Creating database + tables
+
+--creating new database + tables
 CREATE DATABASE Examination_Festival;
 GO
 
@@ -29,7 +38,7 @@ CREATE TABLE ArtistGenre
 (
 	ArtistId INT FOREIGN KEY REFERENCES Artist(ArtistId),
 	GenreId INT FOREIGN KEY REFERENCES Genre(GenreId),
-	PRIMARY KEY (ArtistId, GenreId), /* blir CK (composite key) */  
+	PRIMARY KEY (ArtistId, GenreId), /* composite key) */  
 );
 
 CREATE TABLE Guest 
@@ -93,7 +102,7 @@ CREATE TABLE StaffWorkshift
 (
 	StaffId INT FOREIGN KEY REFERENCES Staff(StaffId),
 	WorkshiftId INT FOREIGN KEY REFERENCES Workshift(WorkshiftId),
-	PRIMARY KEY (StaffId, WorkshiftId), /* blir CK */
+	PRIMARY KEY (StaffId, WorkshiftId), /* composite key */
 );
 
 CREATE TABLE Performance
