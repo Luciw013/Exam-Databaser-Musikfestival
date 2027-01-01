@@ -1,19 +1,17 @@
-
-USE master;
-GO
+ USE master;
+ GO
 
 -- force-closing all (previous?) connections, which fixed problem with dropping old database + tables.
-IF EXISTS (SELECT name FROM sys.databases WHERE name = N'Examination_Festival')
-BEGIN
+ IF EXISTS (SELECT name FROM sys.databases WHERE name = N'Examination_Festival')
+ BEGIN
     ALTER DATABASE Examination_Festival SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
     DROP DATABASE Examination_Festival;
-END
+ END
 
-DROP DATABASE IF EXISTS Examination_Festival;
-GO
+ DROP DATABASE IF EXISTS Examination_Festival;
+ GO
 
-
---creating new database + tables
+-- creating new database parent-tables/tables without FKs.
 CREATE DATABASE Examination_Festival;
 GO
 
@@ -49,6 +47,7 @@ CREATE TABLE Guest
 	GuestPhone NVARCHAR(30)
 );
 
+-- junction-table Purchase + Guest
 CREATE TABLE Purchase 
 (
 	PurchaseId INT PRIMARY KEY IDENTITY(1,1),
@@ -66,6 +65,7 @@ CREATE TABLE TicketType
 	TypeValidFor DATE
 );
 
+-- junction-table Ticket (incl TicketType) + Purchase
 CREATE TABLE Ticket
 (
 	TicketId INT PRIMARY KEY IDENTITY(1,1),

@@ -29,7 +29,7 @@ DBCC CHECKIDENT ('Artist', RESEED, 0);
 DBCC CHECKIDENT ('Genre', RESEED, 0);
 GO
 
--- Raderar tabeller (inkl testdata)
+-- Raderar HELA tabeller (inkl testdata)
 DROP TABLE IF EXISTS Performance;
 DROP TABLE IF EXISTS StaffWorkshift;
 DROP TABLE IF EXISTS Workshift;
