@@ -53,7 +53,8 @@ CREATE TABLE Purchase
 	PurchaseId INT PRIMARY KEY IDENTITY(1,1),
 	GuestId INT FOREIGN KEY REFERENCES Guest(GuestId),
 	PurchaseDate DATETIME2 NOT NULL,
-	PurchaseTotalSum DECIMAL(10,2)
+	PurchaseTotalSum DECIMAL(10,2) 
+	CONSTRAINT CK_PurchaseTotalSum_PositiveAmount CHECK (PurchaseTotalSum > 0)
 );
 
 CREATE TABLE TicketType
@@ -62,7 +63,7 @@ CREATE TABLE TicketType
 	TypeName NVARCHAR(50),
 	TypeOriginalPrice DECIMAL(10,2),
 	TypeInitialStock INT,
-	TypeValidFor DATE
+	TypeValidFor DATE NOT NULL
 );
 
 -- junction-table Ticket (incl TicketType) + Purchase
@@ -73,7 +74,7 @@ CREATE TABLE Ticket
 	TypeId INT FOREIGN KEY REFERENCES TicketType(TypeId),
 	TicketPrice DECIMAL(10,2),
 	ScanCode UNIQUEIDENTIFIER DEFAULT NEWID(),
-	ScanTime DATETIME2 NULL
+	ScanTime DATETIME2 NULL -- är NULL tills biljetten skannats.
 );
 
 CREATE TABLE Staff
@@ -96,6 +97,7 @@ CREATE TABLE Workshift
 	StartTime DATETIME2,
 	EndTime DATETIME2,
 	StageId INT FOREIGN KEY REFERENCES Stage(StageId),
+	CONSTRAINT CK_Workshift_EndTimeAfterStartTime CHECK (EndTime > StartTime) -- Workshift can't end before it starts
 );
 
 CREATE TABLE StaffWorkshift 
